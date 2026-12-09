@@ -43,6 +43,15 @@ h1{font-size:32px;line-height:40px;margin:0 0 8px;font-weight:700}
 .n:hover,.n:focus-visible{box-shadow:0 0 0 3px rgba(55,99,255,.25)}
 .n .tx b{display:block;font-size:15px;line-height:20px}
 .n .tx span{display:block;font-size:13px;line-height:18px}
+.n .tx b{text-wrap:balance}.n .tx span{text-wrap:pretty}
+.m .n{padding:12px 10px;flex-direction:column;align-items:flex-start;gap:8px}.m .n.core{padding:10px 10px 14px;align-items:stretch}
+.m .n .tx{width:100%}
+.m .n .tx b{font-size:21px;line-height:25px}
+.m .n .tx span{font-size:16px;line-height:20px;margin-top:2px}
+.m .av{width:76px;height:76px;min-width:76px;max-width:76px;margin:0!important;align-self:flex-start!important}
+.m .n:has(.av){min-height:0;padding-top:12px;padding-bottom:12px}
+.m .hdr{font-size:16px;line-height:20px}
+.m .lg{height:96px}
 .n.core{background:var(--blue);color:#fff;flex-direction:column;align-items:stretch;gap:8px}
 .lg{background:#fff;border-radius:4px;height:92px;display:flex;align-items:center;justify-content:center;padding:4px}.lg img{max-width:100%;max-height:100%;object-fit:contain}.n.core .tx span{color:#E6ECFF}
 .n.mid{background:#fff;border:1.5px solid #C9CDD4}.n.mid .tx span{color:#4A4A4A}
@@ -200,7 +209,7 @@ const av=id=>{const n=N[id];if(PHOTOS[id])return `<span class="av"><img src="${P
 if(PHOTO_CREDITS)document.getElementById('pc').textContent=' '+PHOTO_CREDITS;
 // chips
 const chips=document.getElementById('chips');
-chips.innerHTML=O.core.map(id=>`<button class="chip" data-id="${id}">${N[id].name.replace(' (N20)','')}</button>`).join('')+'<button class="chip all" data-id="">Show all</button>';
+chips.innerHTML=O.core.map(id=>`<button class="chip" data-id="${id}">${N[id].name.replace(/\u00AD/g,'').replace(' (N20)','')}</button>`).join('')+'<button class="chip all" data-id="">Show all</button>';
 chips.onclick=e=>{const b=e.target.closest('.chip');if(b)select(b.dataset.id||null)};
 // nodes
 const el={};
@@ -211,12 +220,13 @@ for(const id in N){const n=N[id];const d=document.createElement('div');d.classNa
 const hdrs=[['GROUPS','core'],['LINKING PEOPLE AND PARTIES','mid'],['RUSSIAN ACTORS','ru']].map(([t,c])=>{const h=document.createElement('div');h.className='hdr';h.textContent=t;h.dataset.c=c;net.appendChild(h);return h});
 let geo={};
 function layout(){
- const wrap=document.getElementById('netwrap'),av_=wrap.clientWidth; if(!av_)return; const W=Math.max(av_,860),sc=av_/W; net.style.width=W+'px'; net.style.transform=sc<1?`scale(${sc})`:'';
- const L=92,gap=40,cc=Math.round((W-L-gap*2)*0.26),cw=(W-L-gap*2-cc)/2;
+ const wrap=document.getElementById('netwrap'),av_=wrap.clientWidth; if(!av_)return; const M=av_<600; net.classList.toggle('m',M); const W=M?780:Math.max(av_,860),sc=av_/W; net.style.width=W+'px'; net.style.transform=sc<1?`scale(${sc})`:'';
+ const L=M?76:92,gap=M?26:40,cc=Math.round((W-L-gap*2)*(M?0.31:0.26)),cw=(W-L-gap*2-cc)/2;
  const X={core:L,mid:L+cc+gap,ru:L+cc+cw+2*gap};const CW={core:cc,mid:cw,ru:cw};
  for(const id in N){el[id].style.left=X[N[id].col]+'px';el[id].style.width=CW[N[id].col]+'px'}
- hdrs.forEach(h=>h.style.left=X[h.dataset.c]+'px');
- const H=id=>el[id].offsetHeight, top=32, G=10;
+ hdrs.forEach(h=>{h.style.left=X[h.dataset.c]+'px';h.style.width=CW[h.dataset.c]+'px'});
+ for(const id in N){const b=el[id].querySelector('.tx b');b.style.fontSize='';if(M){let f=21;while(b.scrollWidth>b.clientWidth+1&&f>15){f-=0.5;b.style.fontSize=f+'px'}}}
+ const H=id=>el[id].offsetHeight, top=M?52:32, G=M?14:10;
  // mids grouped by first core link
  const firstCore=id=>E.find(e=>e.b===id&&N[e.a].col==='core').a;
  let y=top,prev=null;geo={};
@@ -242,10 +252,10 @@ function layout(){
  const lane={'SRE>N20':0,'STWC>SRE':0,'STWC>N20':1,'PSL>STWC':1,'IPB>SRE':2};
  const off={'SRE>N20':[-14,14],'STWC>SRE':[-14,14],'STWC>N20':[-4,4],'IPB>SRE':[0,-4],'PSL>STWC':[0,14]};
  E.forEach((e,i)=>{const k=e.a+'>'+e.b;if(!(k in lane))return;
-  const lx=L-16-lane[k]*26, ya=mid(e.a)+off[k][0], yb=mid(e.b)+off[k][1], d=yb>ya?1:-1, r=8;
+  const lx=L-(M?14:16)-lane[k]*(M?24:26), ya=mid(e.a)+off[k][0], yb=mid(e.b)+off[k][1], d=yb>ya?1:-1, r=8;
   P.push(`<g class="l" data-i="${i}"><path d="M${L},${ya} H${lx+r} Q${lx},${ya} ${lx},${ya+d*r} V${yb-d*r} Q${lx},${yb} ${lx+r},${yb} H${L-3}" fill="none" stroke="${BLUE}" stroke-width="2" stroke-dasharray="${DASH[e.type]}" stroke-linecap="round"/>`+
    `<path d="M${L-9},${yb-5} L${L-2},${yb} L${L-9},${yb+5}" fill="none" stroke="${BLUE}" stroke-width="2" stroke-linejoin="round"/>`+
-   `<text x="${lx}" y="${(ya+yb)/2}" transform="rotate(-90 ${lx} ${(ya+yb)/2})" dy="4.5" text-anchor="middle" font-size="12" font-weight="500" fill="${BLUE}" paint-order="stroke" stroke="#F5F5F5" stroke-width="6" font-family="e-Ukraine,Arial">${e.label}</text></g>`)});
+   `<text x="${lx}" y="${(ya+yb)/2}" transform="rotate(-90 ${lx} ${(ya+yb)/2})" dy="${M?6:4.5}" text-anchor="middle" font-size="${M?17:12}" font-weight="500" fill="${BLUE}" paint-order="stroke" stroke="#F5F5F5" stroke-width="6" font-family="e-Ukraine,Arial">${e.label}</text></g>`)});
  svg.innerHTML=P.join('');
  paint();
 }
