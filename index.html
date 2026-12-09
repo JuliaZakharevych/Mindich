@@ -291,8 +291,8 @@ select(null);
 let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(layout,80)});
 (document.fonts?document.fonts.ready:Promise.resolve()).then(layout);layout();
 // iframe auto-height
-function post(){parent.postMessage({kiEmbed:true,height:document.documentElement.scrollHeight},'*')}
-new ResizeObserver(post).observe(document.body);
+let last=0;function post(){const h=Math.ceil(document.querySelector('main').getBoundingClientRect().height);if(h&&h!==last){last=h;try{parent.postMessage({kiEmbed:'anti-war-network',height:h},'*')}catch(e){}}}
+new ResizeObserver(post).observe(document.querySelector('main'));addEventListener('load',post);addEventListener('resize',()=>setTimeout(post,120));setTimeout(post,600);
 })();
 </script>
 </body>
