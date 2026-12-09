@@ -39,12 +39,12 @@ h1{font-size:32px;line-height:40px;margin:0 0 8px;font-weight:700}
 #net{position:relative;transform-origin:0 0}
 #net svg.lines{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .hdr{position:absolute;top:0;font-size:12px;line-height:16px;font-weight:700;letter-spacing:.1em;color:var(--mute)}
-.n{position:absolute;border-radius:6px;padding:8px;cursor:pointer;display:flex;gap:8px;align-items:center;transition:opacity .2s,box-shadow .2s;outline:none}
+.n{position:absolute;border-radius:6px;padding:8px 14px 8px 8px;cursor:pointer;display:flex;gap:8px;align-items:center;transition:opacity .2s,box-shadow .2s;outline:none}
 .n:hover,.n:focus-visible{box-shadow:0 0 0 3px rgba(55,99,255,.25)}
 .n .tx b{display:block;font-size:15px;line-height:20px}
 .n .tx span{display:block;font-size:13px;line-height:18px}
 .n .tx b{text-wrap:balance}.n .tx span{text-wrap:pretty}
-.m .n{padding:12px 12px;flex-direction:column;align-items:flex-start;gap:8px}.m .n.core{padding:10px 10px 14px;align-items:stretch}
+.m .n{padding:12px 16px 12px 12px;flex-direction:column;align-items:flex-start;gap:8px}.m .n.core{padding:10px 10px 14px;align-items:stretch}
 .m .n .tx{width:100%}
 .m .n .tx b{font-size:21px;line-height:25px}
 .m .n .tx span{font-size:16px;line-height:20px;margin-top:2px}
@@ -224,7 +224,7 @@ function layout(){
  for(const id in N){el[id].style.left=X[N[id].col]+'px';el[id].style.width=CW[N[id].col]+'px'}
  hdrs.forEach(h=>{h.style.left=X[h.dataset.c]+'px';h.style.width=CW[h.dataset.c]+'px'});
  const cv=document.createElement('canvas').getContext('2d');const ww=(t,f)=>{cv.font=`700 ${f}px e-Ukraine, Arial`;return Math.max(...t.split(/\s+/).map(w=>cv.measureText(w).width))};
- for(const id in N){const b=el[id].querySelector('.tx b');b.style.fontSize='';if(M){let f=21;const lim=b.clientWidth-8;while(ww(b.textContent,f)>lim&&f>15){f-=0.5}if(f<21)b.style.fontSize=f+'px'}}
+ for(const id in N){const b=el[id].querySelector('.tx b');b.style.fontSize='';{const f0=M?21:15;let f=f0;const lim=b.clientWidth-10;while(ww(b.textContent,f)>lim&&f>(M?15:11)){f-=0.5}if(f<f0)b.style.fontSize=f+'px'}}
  const H=id=>el[id].offsetHeight, top=M?52:32, G=M?14:10;
  // mids grouped by first core link
  const firstCore=id=>E.find(e=>e.b===id&&N[e.a].col==='core').a;
